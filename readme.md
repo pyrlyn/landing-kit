@@ -30,3 +30,9 @@ mise run check
 ```
 
 The core Node tests exercise the CLI, byte manifests, static server, request guard and configuration contract without installing Playwright or launching a browser. Real browser/visual acceptance belongs to the consuming site and must be demonstrated separately.
+
+The kit's [public CI](docs/ci.md#landing-kits-own-ci) also exercises the actual
+Playwright configuration and failure modes on a synthetic scratch-only fixture
+in the pinned official Linux renderer. That proof does not generate or approve
+product baselines. Regenerate the CI workflows with `mise run ci:gen`; check
+parity with `mise run ci:check`.
