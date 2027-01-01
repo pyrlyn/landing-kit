@@ -87,7 +87,7 @@ async function pngs(dir) {
     if (entry.isDirectory()) paths.push(...await pngs(path));
     else if (entry.isFile() && entry.name.endsWith('.png')) paths.push(path);
   }
-  return paths.sort();
+  return paths.sort((a, b) => a < b ? -1 : a > b ? 1 : 0);
 }
 
 async function snapshots() {
