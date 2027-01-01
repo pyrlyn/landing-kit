@@ -9,6 +9,9 @@ This repository is the public shared landing validation kit. Follow the [Pyrlyn 
 - Real browser baselines must use the same verified pinned renderer as comparisons. Never generate or update baselines silently, suppress failures, mask actual regressions, or fabricate screenshots. Never send real email, subscribe, use a real CAPTCHA, or reach live APIs in automated tests.
 - Test the exact final build variant that will be uploaded. Keep the proof outside the deploy directory. A manifest alone is not a test attestation: the ordinary workflow must gate proof creation/transport on actual passing checks.
 - Run `mise run check` (or its Node equivalent `npm run check`) for changes; add negative checks for security boundaries and artifact identity. Report missing browser or incomplete native evidence honestly.
+- Change CI in `ci/cue`, regenerate with `mise run ci:gen` and verify parity
+  with `mise run ci:check`. The synthetic browser proof runs in the pinned
+  official renderer from CUE; it never captures or updates a product baseline.
 
 ## Documentation
 

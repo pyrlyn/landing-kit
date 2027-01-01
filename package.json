@@ -34,7 +34,8 @@
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check bin/landing-kit.mjs && node --check src/artifact.mjs && node --check src/server.mjs && node --check src/playwright.mjs && node --check src/index.mjs && npm test"
+    "test:browser-gate": "node test/browser-gate.mjs",
+    "check": "node --check bin/landing-kit.mjs && node --check src/artifact.mjs && node --check src/server.mjs && node --check src/playwright.mjs && node --check src/index.mjs && node --check test/browser-gate.mjs && npm test"
   },
   "peerDependencies": {
     "@playwright/test": "1.66.1"

@@ -1,6 +1,15 @@
 [tools]
 node = "24.24.0"
+cue = "0.18.0"
 
 [tasks.check]
 description = "Validate the zero-install Node core and its entry points"
 run = "npm run check"
+
+[tasks."ci:gen"]
+description = "Regenerate CI workflows from pinned CUE source"
+run = "bash ci/cue/gen.sh gen"
+
+[tasks."ci:check"]
+description = "Verify CI workflows match their CUE source"
+run = "bash ci/cue/gen.sh check"
