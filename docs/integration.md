@@ -53,6 +53,16 @@ test('home @visual', async ({ page }) => {
 
 The guard is mandatory in every caller test fixture (Playwright itself does not automatically apply it merely from configuration). It blocks non-loopback requests at context level; explicitly mocked caller `page.route` handlers take precedence. Use synthetic local fixtures for API, analytics or CAPTCHA values; never trigger real external communications. The helper is not a sandbox, so control redirect/service-worker/network behavior in tests. Service workers are blocked by default in the config. Self-host fonts/assets where possible. External fonts requiring test-only approved pinned local bytes must be checked by the caller and not redistributed in the public kit.
 
-The webServer command starts the kit server on 127.0.0.1 using the already-built directory; it never invokes Astro or reuses an existing server. Supports file/directory-index and true 404 status with optional `404.html`, content types, HEAD, and a deliberately limited root-relative exact/wildcard `_headers` syntax (e.g. `/*` CSP). Unsupported provider directives fail closed or must be checked separately; the local server does not emulate CDN caching, redirects, Workers, edge rules, analytics or protected/host-specific headers. Verify real redirects/headers/TLS on an approved preview. Do not expect directory slash redirects from the local server.
+The webServer command starts the kit server on 127.0.0.1 using the already-built directory; it never invokes Astro or reuses an existing server. Supports file/directory-index and true 404 status with optional `404.html`, content types, HEAD, and a deliberately limited root-relative exact/wildcard `_headers` syntax (e.g. `/*` CSP).
+
+Local header rules and their directives run in file order: `! Header-Name` removes the
+current value (including a local default), and a following assignment can replace it.
+Protocol framing and hop-by-hop headers cannot be set or removed. The exact provider
+preview pattern `https://:version.:subdomain.workers.dev/*` is parsed and validated,
+but its headers are never applied to loopback responses. Other host-rule syntax fails
+closed. This is not provider emulation: do not infer Cloudflare rule precedence,
+CDN caching, redirects, Workers, edge rules, analytics or protected/host-specific
+header behaviour from loopback tests. Verify real redirects/headers/TLS on an approved
+preview. Do not expect directory slash redirects from the local server.
 
 See [visual baselines](visual-baselines.md), [artifact gate](artifact-gate.md), [CI](ci.md).

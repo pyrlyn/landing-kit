@@ -1,4 +1,4 @@
-import { createServer } from 'node:http';
+import { createServer, validateHeaderValue } from 'node:http';
 import { constants } from 'node:fs';
 import { open, readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
@@ -14,6 +14,7 @@ const MIME = {
   '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.mp4': 'video/mp4',
 };
 const RESERVED = new Set(['_headers', '_redirects', '_worker.js', '_routes.json']);
+const PREVIEW_HOST_RULE = 'https://:version.:subdomain.workers.dev/*';
 const HOP = /^(?:connection|content-length|transfer-encoding|keep-alive|upgrade|proxy-authenticate|proxy-authorization|te|trailer)$/i;
 
 function pathname(url) {
@@ -44,15 +45,33 @@ async function headerRules(root) {
   for (const line of (await readFile(entry.file, 'utf8')).split(/\r?\n/)) {
     if (!line.trim() || line.trimStart().startsWith('#')) continue;
     if (!/^\s/.test(line)) {
-      // Local subset: root-relative exact paths and * wildcard. No redirects, placeholders, or host rules.
+      // Recognize only this provider preview rule; never match it on loopback.
+      if (line === PREVIEW_HOST_RULE) {
+        current = { pattern: null, headers: [] };
+        rules.push(current);
+        continue;
+      }
+      // Local subset: root-relative exact paths and * wildcard, no other host rules.
       if (!line.startsWith('/') || /[:?#\\]/.test(line) || line.includes('//')) throw new Error('Unsupported local _headers path');
       const pattern = line.replace(/[|\\{}()[\]^$+?.]/g, '\\$&').replace(/\*/g, '.*');
       current = { pattern: new RegExp('^' + pattern + '$'), headers: [] };
       rules.push(current);
       continue;
     }
-    const match = line.trim().match(/^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(.*)$/);
-    if (!current || !match || HOP.test(match[1])) throw new Error('Unsupported local _headers entry');
+    const directive = line.trim();
+    const removal = directive.match(/^! ([!#$%&'*+.^_`|~0-9A-Za-z-]+)$/);
+    if (removal) {
+      if (!current || HOP.test(removal[1])) throw new Error('Unsupported local _headers entry');
+      current.headers.push([removal[1], null]);
+      continue;
+    }
+    const match = directive.match(/^([!#$%&'*+.^_`|~0-9A-Za-z-]+):\s*(.*)$/);
+    if (!current || directive.startsWith('!') || !match || HOP.test(match[1])) {
+      throw new Error('Unsupported local _headers entry');
+    }
+    // Validate skipped preview directives too, rather than silently accepting malformed values.
+    try { validateHeaderValue(match[1], match[2]); }
+    catch { throw new Error('Unsupported local _headers entry'); }
     current.headers.push([match[1], match[2]]);
   }
   return rules;
@@ -67,8 +86,11 @@ async function sendFile(req, res, entry, status, requestPath, rules) {
     res.setHeader('Content-Type', MIME[extname(entry.file).toLowerCase()] ?? 'application/octet-stream');
     res.setHeader('Content-Length', info.size);
     res.setHeader('Cache-Control', 'no-store');
-    for (const rule of rules) if (rule.pattern.test(requestPath)) {
-      for (const [key, value] of rule.headers) res.setHeader(key, value);
+    for (const rule of rules) if (rule.pattern?.test(requestPath)) {
+      for (const [key, value] of rule.headers) {
+        if (value === null) res.removeHeader(key);
+        else res.setHeader(key, value);
+      }
     }
     if (req.method === 'HEAD') { res.end(); return; }
     const stream = handle.createReadStream({ autoClose: false });
