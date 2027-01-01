@@ -1,0 +1,6 @@
+[tools]
+node = "24.24.0"
+
+[tasks.check]
+description = "Validate the zero-install Node core and its entry points"
+run = "npm run check"

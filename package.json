@@ -1,0 +1,45 @@
+{
+  "name": "@pyrlyn/landing-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared, artifact-only landing page validation for Pyrlyn projects",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pyrlyn/landing-kit.git"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "packageManager": "npm@11.21.3",
+  "bin": {
+    "landing-kit": "./bin/landing-kit.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.mts",
+      "default": "./src/index.mjs"
+    },
+    "./playwright": {
+      "types": "./src/playwright.d.mts",
+      "default": "./src/playwright.mjs"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "docs",
+    "readme.md",
+    "AGENTS.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check bin/landing-kit.mjs && node --check src/artifact.mjs && node --check src/server.mjs && node --check src/playwright.mjs && node --check src/index.mjs && npm test"
+  },
+  "peerDependencies": {
+    "@playwright/test": "1.66.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
